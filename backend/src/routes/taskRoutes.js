@@ -1,28 +1,21 @@
 const express = require('express');
 const router = express.Router();
+const taskController = require('../controllers/taskController');
 const { protect } = require('../middlewares/authMiddleware');
 const { authorize } = require('../middlewares/roleMiddleware');
+const {
+  createTaskValidator,
+  updateTaskValidator,
+  updateTaskStatusValidator,
+} = require('../validators/taskValidator');
 
 router.use(protect);
 
-// Tambah task (Admin & PM proyeknya)
-router.post('/', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Tambah Task Baru' });
-});
-
-// Ubah detail task (Admin & PM proyeknya)
-router.put('/:id', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Ubah Data Task' });
-});
-
-// Ubah status task (Admin, PM proyeknya, Developer pemegang task)
-router.patch('/:id/status', (req, res) => {
-  res.json({ message: 'Ubah Status Task (todo/in_progress/done)' });
-});
-
-// Hapus task (Admin & PM proyeknya)
-router.delete('/:id', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Hapus Task' });
-});
+router.get('/project/:projectId', taskController.getTasksByProject);
+router.get('/:id', taskController.getTaskById);
+router.post('/', authorize('admin', 'pm'), createTaskValidator, taskController.createTask);
+router.put('/:id', authorize('admin', 'pm'), updateTaskValidator, taskController.updateTask);
+router.patch('/:id/status', updateTaskStatusValidator, taskController.updateTaskStatus);
+router.delete('/:id', authorize('admin', 'pm'), taskController.deleteTask);
 
 module.exports = router;

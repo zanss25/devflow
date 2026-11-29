@@ -1,26 +1,16 @@
 const express = require('express');
 const router = express.Router();
+const clientController = require('../controllers/clientController');
 const { protect } = require('../middlewares/authMiddleware');
 const { authorize } = require('../middlewares/roleMiddleware');
+const { createClientValidator, updateClientValidator } = require('../validators/clientValidator');
 
 router.use(protect);
 
-// Lihat klien (Semua role login: Admin, PM, Developer)
-router.get('/', (req, res) => {
-  res.json({ message: 'Daftar Klien' });
-});
-
-// Kelola klien (Admin & PM)
-router.post('/', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Tambah Klien Baru' });
-});
-
-router.put('/:id', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Ubah Data Klien' });
-});
-
-router.delete('/:id', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Hapus Klien' });
-});
+router.get('/', clientController.getAllClients);
+router.get('/:id', clientController.getClientById);
+router.post('/', authorize('admin', 'pm'), createClientValidator, clientController.createClient);
+router.put('/:id', authorize('admin', 'pm'), updateClientValidator, clientController.updateClient);
+router.delete('/:id', authorize('admin', 'pm'), clientController.deleteClient);
 
 module.exports = router;

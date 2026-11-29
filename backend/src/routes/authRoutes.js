@@ -1,18 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const authController = require('../controllers/authController');
 const { protect } = require('../middlewares/authMiddleware');
+const { loginValidator, changePasswordValidator } = require('../validators/authValidator');
 
-// Endpoint autentikasi (Login, Logout, Current User)
-router.post('/login', (req, res) => {
-  res.json({ message: 'Auth Login Endpoint' });
-});
-
-router.post('/logout', protect, (req, res) => {
-  res.json({ message: 'Auth Logout Endpoint' });
-});
-
-router.get('/me', protect, (req, res) => {
-  res.json({ success: true, data: req.user });
-});
+router.post('/login', loginValidator, authController.login);
+router.post('/logout', protect, authController.logout);
+router.get('/me', protect, authController.getProfile);
+router.patch('/change-password', protect, changePasswordValidator, authController.changePassword);
 
 module.exports = router;

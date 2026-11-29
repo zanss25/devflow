@@ -1,31 +1,26 @@
 const express = require('express');
 const router = express.Router();
+const projectController = require('../controllers/projectController');
 const { protect } = require('../middlewares/authMiddleware');
 const { authorize } = require('../middlewares/roleMiddleware');
+const {
+  createProjectValidator,
+  updateProjectValidator,
+  memberValidator,
+} = require('../validators/projectValidator');
 
 router.use(protect);
 
-// Lihat proyek (Semua role sesuai cakupan: Admin semua, PM proyeknya, Dev proyek anggotanya)
-router.get('/', (req, res) => {
-  res.json({ message: 'Daftar Proyek' });
-});
+router.get('/', projectController.getAllProjects);
+router.get('/:id', projectController.getProjectById);
+router.get('/:id/export/csv', projectController.exportProjectCsv);
 
-router.get('/:id', (req, res) => {
-  res.json({ message: 'Detail Proyek' });
-});
+router.post('/', authorize('admin', 'pm'), createProjectValidator, projectController.createProject);
+router.put('/:id', authorize('admin', 'pm'), updateProjectValidator, projectController.updateProject);
+router.delete('/:id', authorize('admin'), projectController.deleteProject);
 
-// Tambah & Ubah proyek (Admin & PM)
-router.post('/', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Tambah Proyek' });
-});
-
-router.put('/:id', authorize('admin', 'pm'), (req, res) => {
-  res.json({ message: 'Ubah Proyek' });
-});
-
-// Hapus proyek (Hanya Admin)
-router.delete('/:id', authorize('admin'), (req, res) => {
-  res.json({ message: 'Hapus Proyek (Admin Only)' });
-});
+// Kelola anggota tim proyek
+router.post('/:id/members', authorize('admin', 'pm'), memberValidator, projectController.addMember);
+router.delete('/:id/members/:userId', authorize('admin', 'pm'), projectController.removeMember);
 
 module.exports = router;

@@ -1,0 +1,341 @@
+### DevFlow Backend REST API Testing & Documentation
+### Gunakan ekstensi "REST Client" di VS Code untuk langsung mengeksekusi request di bawah ini.
+
+@baseUrl = http://localhost:5000/api
+@adminEmail = dewi@devflow.com
+@pmEmail = raka@devflow.com
+@devEmail = bagas@devflow.com
+@defaultPassword = password123
+
+###############################################################################
+# 1. HEALTH CHECK
+###############################################################################
+
+### Cek Status Server
+GET {{baseUrl}}/health
+
+###############################################################################
+# 2. AUTENTIKASI (AUTH)
+###############################################################################
+
+### Login Admin (Dewi Anggraini)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+### Simpan Token Admin Otomatis
+@adminToken = {{loginAdmin.response.body.token}}
+
+### Login Project Manager (Raka Pratama)
+# @name loginPM
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{pmEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+### Simpan Token PM Otomatis
+@pmToken = {{loginPM.response.body.token}}
+
+### Login Developer (Bagas Saputra)
+# @name loginDev
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{devEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+### Simpan Token Developer Otomatis
+@devToken = {{loginDev.response.body.token}}
+
+### Cek Profil Sendiri (Admin)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{adminToken}}
+
+### Coba Akses Tanpa Token (Harus Gagal 401)
+GET {{baseUrl}}/auth/me
+
+### Ganti Password
+PATCH {{baseUrl}}/auth/change-password
+Authorization: Bearer {{devToken}}
+Content-Type: application/json
+
+{
+  "oldPassword": "{{defaultPassword}}",
+  "newPassword": "passwordBaru123"
+}
+
+### Kembalikan Password Developer ke Semula
+PATCH {{baseUrl}}/auth/change-password
+Authorization: Bearer {{devToken}}
+Content-Type: application/json
+
+{
+  "oldPassword": "passwordBaru123",
+  "newPassword": "{{defaultPassword}}"
+}
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{adminToken}}
+
+
+###############################################################################
+# 3. MANAJEMEN PENGGUNA (USERS - ADMIN ONLY)
+###############################################################################
+
+### Ambil Semua Pengguna
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### Ambil Detail Pengguna ID 1
+GET {{baseUrl}}/users/1
+Authorization: Bearer {{adminToken}}
+
+### Tambah Pengguna Baru
+# @name createUser
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Eko Kurniawan",
+  "email": "eko@devflow.com",
+  "password": "password123",
+  "role": "developer"
+}
+
+@newUserId = {{createUser.response.body.data.id}}
+
+### Update Data Pengguna
+PUT {{baseUrl}}/users/{{newUserId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Eko Kurniawan Senior"
+}
+
+### Toggle Status Pengguna (Aktif / Nonaktif)
+PATCH {{baseUrl}}/users/{{newUserId}}/status
+Authorization: Bearer {{adminToken}}
+
+### Hapus Pengguna Baru
+DELETE {{baseUrl}}/users/{{newUserId}}
+Authorization: Bearer {{adminToken}}
+
+
+###############################################################################
+# 4. MANAJEMEN KLIEN (CLIENTS)
+###############################################################################
+
+### Ambil Semua Klien
+GET {{baseUrl}}/clients
+Authorization: Bearer {{adminToken}}
+
+### Cari Klien berdasarkan Nama Perusahaan
+GET {{baseUrl}}/clients?search=Maju
+Authorization: Bearer {{adminToken}}
+
+### Ambil Detail Klien ID 1
+GET {{baseUrl}}/clients/1
+Authorization: Bearer {{adminToken}}
+
+### Tambah Klien Baru (Admin / PM)
+# @name createClient
+POST {{baseUrl}}/clients
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "companyName": "PT Solusi Cloud Nusantara",
+  "contactName": "Hendra Pratama",
+  "email": "hendra@solusicloud.com",
+  "phone": "081299887766",
+  "address": "Jl. Rasuna Said Kav. 10, Jakarta Selatan",
+  "status": "aktif"
+}
+
+@newClientId = {{createClient.response.body.data.id}}
+
+### Update Klien
+PUT {{baseUrl}}/clients/{{newClientId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "contactName": "Hendra Pratama M.Kom"
+}
+
+### Hapus Klien (Gagal jika masih memiliki proyek - FR-07)
+DELETE {{baseUrl}}/clients/{{newClientId}}
+Authorization: Bearer {{adminToken}}
+
+
+###############################################################################
+# 5. MANAJEMEN PROYEK (PROJECTS)
+###############################################################################
+
+### Ambil Semua Proyek (Sesuai Role)
+GET {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+
+### Ambil Proyek yang Dikelola PM Raka
+GET {{baseUrl}}/projects
+Authorization: Bearer {{pmToken}}
+
+### Ambil Proyek yang Ditugaskan ke Dev Bagas
+GET {{baseUrl}}/projects
+Authorization: Bearer {{devToken}}
+
+### Detail Proyek ID 1
+GET {{baseUrl}}/projects/1
+Authorization: Bearer {{adminToken}}
+
+### Tambah Proyek Baru (Admin / PM)
+# @name createProject
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Sistem Informasi HR & Payroll",
+  "description": "Modul absensi, slip gaji, dan perhitungan PPh21 karyawan",
+  "clientId": 1,
+  "budget": 50000000,
+  "startDate": "2026-12-01",
+  "deadline": "2027-02-28",
+  "status": "planning",
+  "memberIds": [4, 5]
+}
+
+@newProjectId = {{createProject.response.body.data.id}}
+
+### Export Laporan Task Proyek ke File CSV (Fitur Bonus)
+GET {{baseUrl}}/projects/1/export/csv
+Authorization: Bearer {{adminToken}}
+
+### Tambah Anggota Developer ke Proyek
+POST {{baseUrl}}/projects/{{newProjectId}}/members
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "userId": 6
+}
+
+### Hapus Anggota Developer dari Proyek
+DELETE {{baseUrl}}/projects/{{newProjectId}}/members/6
+Authorization: Bearer {{adminToken}}
+
+### Hapus Proyek (Hanya Admin)
+DELETE {{baseUrl}}/projects/{{newProjectId}}
+Authorization: Bearer {{adminToken}}
+
+
+###############################################################################
+# 6. MANAJEMEN TASK & KANBAN BOARD (TASKS)
+###############################################################################
+
+### Ambil Board Task pada Proyek ID 1 (Format Kolom To Do, In Progress, Done)
+GET {{baseUrl}}/tasks/project/1
+Authorization: Bearer {{adminToken}}
+
+### Detail Task ID 1
+GET {{baseUrl}}/tasks/1
+Authorization: Bearer {{adminToken}}
+
+### Tambah Task Baru
+# @name createTask
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "projectId": 1,
+  "assignedTo": 4,
+  "title": "Setup webhook pembayaran QRIS",
+  "description": "Integrasi gateway pembayaran untuk notifikasi settlement transaksi",
+  "priority": "high",
+  "status": "todo",
+  "dueDate": "2026-12-10"
+}
+
+@newTaskId = {{createTask.response.body.data.id}}
+
+### Ubah Status Task (todo -> in_progress -> done)
+PATCH {{baseUrl}}/tasks/{{newTaskId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "in_progress"
+}
+
+### Hapus Task
+DELETE {{baseUrl}}/tasks/{{newTaskId}}
+Authorization: Bearer {{adminToken}}
+
+
+###############################################################################
+# 7. DASHBOARD STATISTIK & GRAFIK (DASHBOARD)
+###############################################################################
+
+### Ringkasan Angka Statistik (Admin - Seluruh Sistem)
+GET {{baseUrl}}/dashboard/summary
+Authorization: Bearer {{adminToken}}
+
+### Ringkasan Angka Statistik (PM - Proyek Kelolaannya)
+GET {{baseUrl}}/dashboard/summary
+Authorization: Bearer {{pmToken}}
+
+### Ringkasan Angka Statistik (Developer - Task Miliknya)
+GET {{baseUrl}}/dashboard/summary
+Authorization: Bearer {{devToken}}
+
+### Data Grafik (Proyek & Task per Status)
+GET {{baseUrl}}/dashboard/charts
+Authorization: Bearer {{adminToken}}
+
+
+###############################################################################
+# 8. INVOICE (FITUR BONUS)
+###############################################################################
+
+### Ambil Invoice pada Proyek ID 3
+GET {{baseUrl}}/invoices/project/3
+Authorization: Bearer {{adminToken}}
+
+### Tambah Invoice Baru
+# @name createInvoice
+POST {{baseUrl}}/invoices
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "projectId": 1,
+  "invoiceNumber": "INV-2026-TEST",
+  "amount": 15000000,
+  "status": "belum_lunas",
+  "issuedDate": "2026-12-01"
+}
+
+@newInvoiceId = {{createInvoice.response.body.data.id}}
+
+### Ubah Status Invoice Menjadi Lunas
+PATCH {{baseUrl}}/invoices/{{newInvoiceId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "lunas"
+}

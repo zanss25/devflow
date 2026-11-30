@@ -270,10 +270,10 @@ export default function ProjectDetailPage() {
               <div className="flex flex-wrap gap-1 mt-1">
                 {(project.members || []).map((m) => (
                   <span
-                    key={m.id}
+                    key={m.id || m.userId}
                     className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium"
                   >
-                    {m.name.split(' ')[0]}
+                    {(m.name || m.user?.name || 'Anggota').split(' ')[0]}
                   </span>
                 ))}
               </div>

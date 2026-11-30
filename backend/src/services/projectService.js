@@ -269,12 +269,28 @@ const projectService = {
       updateData.pmId = Number(data.pmId);
     }
 
+    // Update anggota tim (ProjectMember) jika memberIds dikirim
+    if (Array.isArray(data.memberIds)) {
+      const validMemberIds = data.memberIds.map(Number).filter((n) => !isNaN(n));
+      // Hapus semua anggota lama, lalu pasang anggota baru
+      await prisma.projectMember.deleteMany({ where: { projectId } });
+      if (validMemberIds.length > 0) {
+        await prisma.projectMember.createMany({
+          data: validMemberIds.map((uid) => ({ projectId, userId: uid })),
+          skipDuplicates: true,
+        });
+      }
+    }
+
     const updated = await prisma.project.update({
       where: { id: projectId },
       data: updateData,
       include: {
         client: { select: { id: true, companyName: true } },
         pm: { select: { id: true, name: true } },
+        members: {
+          include: { user: { select: { id: true, name: true, email: true, role: true } } },
+        },
       },
     });
 

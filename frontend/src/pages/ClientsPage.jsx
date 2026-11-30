@@ -188,7 +188,7 @@ export default function ClientsPage() {
                       </td>
                       <td className="py-4 px-5">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
-                          {client.project_count ?? 0} proyek
+                          {client._count.projects ?? 0} proyek
                         </span>
                       </td>
                       <td className="py-4 px-5">

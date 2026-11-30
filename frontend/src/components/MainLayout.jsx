@@ -9,11 +9,9 @@ import {
   Menu,
   X,
   Code2,
-  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { resetMockDb, USE_MOCK_DATA } from '../services/api';
 import { ROLE_META } from '../utils/constants';
 import { getInitials } from '../utils/format';
 import Badge from './Badge';
@@ -63,11 +61,6 @@ export default function MainLayout() {
     navigate('/login', { replace: true });
   };
 
-  const handleResetDemo = () => {
-    resetMockDb();
-    toast.success('Data demo berhasil direset ke kondisi awal.');
-    window.location.reload();
-  };
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-slate-900 text-slate-100">
@@ -121,31 +114,8 @@ export default function MainLayout() {
         })}
       </div>
 
-      {/* Mode Info & Reset Demo */}
-      <div className="p-3 border-t border-slate-800 space-y-2">
-        {USE_MOCK_DATA && (
-          <div className="rounded-xl bg-slate-800/70 border border-slate-700/80 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                Mode Demo Lokal
-              </span>
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white px-2 py-1 rounded-lg bg-slate-700/70 hover:bg-slate-700 transition-colors"
-                title="Kembalikan data dummy ke kondisi awal"
-              >
-                <RotateCcw className="w-3 h-3" />
-                Reset
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-              Perubahan tersimpan di browser. Siap dihubungkan ke Express API.
-            </p>
-          </div>
-        )}
-
+      {/* Bottom: Logout */}
+      <div className="p-3 border-t border-slate-800">
         <button
           type="button"
           onClick={handleLogout}

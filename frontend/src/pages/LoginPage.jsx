@@ -1,39 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Code2, Mail, Lock, LogIn, ShieldCheck, Briefcase, Terminal } from 'lucide-react';
+import { Code2, Mail, Lock, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../services/api';
-
-const QUICK_DEMO_ACCOUNTS = [
-  {
-    label: 'Admin',
-    name: 'Dewi Anggraini',
-    email: 'dewi@nusantaradigital.id',
-    desc: 'Akses penuh semua modul & kelola user',
-    icon: ShieldCheck,
-    accent: 'border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-900',
-    iconColor: 'text-indigo-600',
-  },
-  {
-    label: 'PM',
-    name: 'Raka Pratama',
-    email: 'raka@nusantaradigital.id',
-    desc: 'Kelola klien, proyeknya & assign task',
-    icon: Briefcase,
-    accent: 'border-sky-200 bg-sky-50/70 hover:bg-sky-100/80 text-sky-900',
-    iconColor: 'text-sky-600',
-  },
-  {
-    label: 'Developer',
-    name: 'Bagas Saputra',
-    email: 'bagas@nusantaradigital.id',
-    desc: 'Lihat proyek ditugaskan & ubah status task',
-    icon: Terminal,
-    accent: 'border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 text-emerald-900',
-    iconColor: 'text-emerald-600',
-  },
-];
 
 export default function LoginPage() {
   const { login, isAuthenticated, loading } = useAuth();
@@ -70,38 +40,28 @@ export default function LoginPage() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const performLogin = async (loginEmail, loginPassword) => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
     setSubmitError('');
     try {
-      const loggedUser = await login({ email: loginEmail, password: loginPassword });
+      const loggedUser = await login({ email: email.trim(), password });
       toast.success(`Selamat datang, ${loggedUser.name}!`);
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      const msg = extractErrorMessage(err, 'Login gagal. Periksa kembali kredensial Anda.');
+      const msg = extractErrorMessage(err) || 'Login gagal. Periksa kembali kredensial Anda.';
       setSubmitError(msg);
       toast.error(msg);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    await performLogin(email, password);
-  };
-
-  const handleQuickLogin = async (demoEmail) => {
-    setEmail(demoEmail);
-    setPassword('devflow123');
-    setErrors({});
-    await performLogin(demoEmail, 'devflow123');
-  };
-
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
-      {/* Subtle Background Decoration */}
+      {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(79,70,229,0.22),_transparent_45%),radial-gradient(circle_at_bottom_left,_rgba(14,165,233,0.16),_transparent_45%)] pointer-events-none" />
 
       <div className="relative w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+
         {/* Left Branding Panel */}
         <div className="lg:col-span-5 bg-slate-900 text-white p-8 flex flex-col justify-between">
           <div>
@@ -119,28 +79,19 @@ export default function LoginPage() {
               Sistem Manajemen Proyek &amp; Klien Terpadu
             </h2>
             <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-              Pantau progres proyek, kelola klien, dan distribusikan task tim developer dalam satu
-              workspace yang rapi dan terstruktur.
+              Pantau progres proyek, kelola klien, dan distribusikan task tim developer
+              dalam satu workspace yang rapi dan terstruktur.
             </p>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-slate-800 space-y-2 text-xs text-slate-400">
-            <p className="font-semibold text-slate-200">Kredensial Demo Manual:</p>
-            <p>
-              Password semua akun:{' '}
-              <code className="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono">
-                devflow123
-              </code>
-            </p>
-            <p className="text-slate-500">
-              Email lain: sinta@nusantaradigital.id (PM), citra@nusantaradigital.id (Dev),
-              dimas@nusantaradigital.id (Dev)
-            </p>
+          <div className="mt-8 pt-6 border-t border-slate-800 space-y-1.5 text-xs text-slate-500">
+            <p>Gunakan akun internal yang telah diberikan oleh administrator sistem.</p>
+            <p>Hubungi admin jika mengalami kendala akses.</p>
           </div>
         </div>
 
         {/* Right Form Panel */}
-        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10">
+        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
           <div className="mb-6">
             <h1 className="text-xl font-bold text-slate-900">Masuk ke Akun Anda</h1>
             <p className="text-sm text-slate-500 mt-1">
@@ -166,7 +117,8 @@ export default function LoginPage() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
                   }}
-                  placeholder="nama@nusantaradigital.id"
+                  placeholder="nama@perusahaan.com"
+                  autoComplete="email"
                   className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-colors ${
                     errors.email
                       ? 'border-rose-400 focus:ring-rose-500/30'
@@ -189,6 +141,7 @@ export default function LoginPage() {
                     if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
                   }}
                   placeholder="Masukkan password"
+                  autoComplete="current-password"
                   className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-colors ${
                     errors.password
                       ? 'border-rose-400 focus:ring-rose-500/30'
@@ -208,41 +161,8 @@ export default function LoginPage() {
               {loading ? 'Memproses...' : 'Masuk ke DevFlow'}
             </button>
           </form>
-
-          {/* Quick Login Demo */}
-          <div className="mt-7 pt-6 border-t border-slate-200">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Quick Login Demo (1 Klik)
-              </span>
-              <span className="text-[11px] text-slate-400">Untuk presentasi &amp; uji RBAC</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {QUICK_DEMO_ACCOUNTS.map((acc) => {
-                const Icon = acc.icon;
-                return (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleQuickLogin(acc.email)}
-                    className={`text-left p-3 rounded-xl border transition-all disabled:opacity-50 ${acc.accent}`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold uppercase tracking-wide">{acc.label}</span>
-                      <Icon className={`w-4 h-4 ${acc.iconColor}`} />
-                    </div>
-                    <p className="text-xs font-semibold truncate">{acc.name}</p>
-                    <p className="text-[11px] opacity-80 mt-0.5 leading-snug">{acc.desc}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
     </div>
   );
 }
-

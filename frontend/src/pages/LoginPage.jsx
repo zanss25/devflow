@@ -71,7 +71,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <span className="text-lg font-bold tracking-tight block">DevFlow</span>
-                <span className="text-xs text-slate-400 block">Nusantara Digital Studio</span>
+                <span className="text-xs text-slate-400 block">Rangkai Digital Nusantara</span>
               </div>
             </div>
 
@@ -95,7 +95,7 @@ export default function LoginPage() {
           <div className="mb-6">
             <h1 className="text-xl font-bold text-slate-900">Masuk ke Akun Anda</h1>
             <p className="text-sm text-slate-500 mt-1">
-              Masukkan email dan password internal Nusantara Digital Studio.
+              Masukkan email dan password internal Rangkai Digital Nusantara.
             </p>
           </div>
 

@@ -59,7 +59,7 @@ export default function DashboardPage() {
 
   const scopeDescription =
     user?.role === 'admin'
-      ? 'Ringkasan seluruh proyek, task, dan nilai kontrak Nusantara Digital Studio.'
+      ? 'Ringkasan seluruh proyek, task, dan nilai kontrak Rangkai Digital Nusantara.'
       : user?.role === 'pm'
       ? 'Ringkasan proyek yang Anda kelola beserta progres tim.'
       : 'Ringkasan proyek yang ditugaskan dan status task milik Anda.';

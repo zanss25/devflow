@@ -73,7 +73,7 @@ export default function MainLayout() {
           <div className="leading-tight">
             <span className="font-bold text-base tracking-tight text-white block">DevFlow</span>
             <span className="text-[11px] text-slate-400 font-medium block">
-              Nusantara Digital Studio
+              Rangkai Digital Nusantara
             </span>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function MainLayout() {
             </button>
             <div className="hidden sm:block">
               <p className="text-xs font-medium text-slate-500">Workspace Internal</p>
-              <h1 className="text-sm font-semibold text-slate-900">Nusantara Digital Studio</h1>
+              <h1 className="text-sm font-semibold text-slate-900">Rangkai Digital Nusantara</h1>
             </div>
           </div>
 
